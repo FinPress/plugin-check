@@ -110,6 +110,14 @@ final class Runtime_Environment_Setup {
 		$prefix_cleanup = $this->amend_db_base_prefix();
 		$tables         = $wpdb->tables();
 
+		// Remove tables not starting with the prefix.
+		$tables = array_filter(
+			$tables,
+			function ( $table ) use ( $wpdb ) {
+				return str_starts_with( $table, $wpdb->prefix );
+			}
+		);
+
 		foreach ( $tables as $table ) {
 			$wpdb->query( "DROP TABLE IF EXISTS `$table`" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
